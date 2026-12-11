@@ -1,6 +1,7 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 #include <array>
+#include "postac.h"
 
 class Kulka : public sf::CircleShape {
 private:
@@ -45,10 +46,29 @@ public:
         this->setPosition({x, y});
     }
 
-    void sprawdzPodloge(float height) {
-        if (y - radius > height) {
+    // Zwraca true jesli kulka wlasnie minela postac i spadla ponizej ekranu
+    bool sprawdzPodloge(float height) {
+        if (!m_doUsuniecia && (y - radius > height)) {
             m_doUsuniecia = true;
+            return true;
         }
+        return false;
+    }
+
+    // Kolizja kulki z postacia (ten sam wzor co pilka z blokami Stone w Arkanoidzie!)
+    bool czyTrafila(const Postac& p) const {
+        if (m_doUsuniecia) return false;
+
+        float lewy = p.getX() - p.getSzerokosc() / 2.f;
+        float prawy = p.getX() + p.getSzerokosc() / 2.f;
+        float gora = p.getY() - p.getWysokosc() / 2.f;
+        float dol = p.getY() + p.getWysokosc() / 2.f;
+
+        if (x + radius >= lewy && x - radius <= prawy &&
+            y + radius >= gora && y - radius <= dol) {
+            return true;
+        }
+        return false;
     }
 
     void oznaczDoUsuniecia() {
@@ -71,7 +91,6 @@ public:
     int getTyp() const { return m_typ; }
 };
 
-// Tablica kolorow dla 3 typow kulek (jak m_colorLUT w Stone.h z wykladu 6)
 inline const std::array<sf::Color, 3> Kulka::m_kolory = {
     sf::Color(155, 89, 182), // typ 0: fioletowa (zwykla)
     sf::Color(231, 76, 60),  // typ 1: czerwona (szybka)

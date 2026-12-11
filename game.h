@@ -13,13 +13,20 @@ private:
     sf::Texture m_tloTekstura;
     sf::Sprite m_tloSprite;
 
+    sf::Font m_font;
+    sf::Text m_tekstWynik;
+    sf::Text m_tekstKoniec;
+
     Postac m_gracz;
     std::vector<Kulka> m_kulki;
     sf::Clock m_zegarKul;
+    int m_punkty;
 
     void processEvents();
     void update();
     void render();
+    void aktualizujNapisy();
+    void resetGry();
 
 public:
     Game();
